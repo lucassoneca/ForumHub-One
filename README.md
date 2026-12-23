@@ -2,6 +2,10 @@
 
 Fórum de dúvidas de programação: perguntas por curso, respostas e a marcação de qual delas resolveu.
 
+**[Abrir o fórum](https://lucas-forumhub.onrender.com)** · [Documentação da API](https://lucas-forumhub.onrender.com/api/docs)
+
+A hospedagem é gratuita: a primeira abertura pode levar cerca de 1 minuto. Os dados voltam ao exemplo inicial quando o projeto reinicia.
+
 ![Lista de perguntas](docs/forum.png)
 
 ![Pergunta com a resposta que resolveu](docs/forum-pergunta.png)
