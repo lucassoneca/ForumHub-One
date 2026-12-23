@@ -3,6 +3,7 @@ package com.example.forumhub.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-        @NotBlank String username,
-        @NotBlank String senha
-) {}
+        @NotBlank(message = "Informe o usuário") String username,
+        @NotBlank(message = "Informe a senha") String senha
+) {
+}

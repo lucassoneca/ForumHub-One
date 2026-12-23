@@ -3,48 +3,49 @@ package com.example.forumhub.service;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
-import com.forumhub.model.Usuario;
+import com.example.forumhub.model.Usuario;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class TokenService {
 
-    @Value("${jwt.secret}")
-    private String secret;
+    private static final String EMISSOR = "API-ForumHub";
 
-    @Value("${jwt.expiration}")
-    private Long expiration;
+    private final Algorithm algoritmo;
+    private final Duration expiration;
 
-    /**
-     * Gera um token JWT para o usuário autenticado
-     */
-    public String gerarToken(Usuario usuario) {
-        Date agora = new Date();
-        Date expira = new Date(agora.getTime() + expiration);
-
-        return JWT.create()
-                .withIssuer("API-ForumHub")
-                .withSubject(usuario.getUsername())
-                .withIssuedAt(agora)
-                .withExpiresAt(expira)
-                .sign(Algorithm.HMAC256(secret));
+    public TokenService(@Value("${jwt.secret}") String secret, @Value("${jwt.expiration}") Duration expiration) {
+        String chave = secret.isBlank() ? UUID.randomUUID() + "" + UUID.randomUUID() : secret;
+        if (chave.length() < 32) {
+            throw new IllegalStateException("JWT_SECRET precisa ter pelo menos 32 caracteres.");
+        }
+        this.algoritmo = Algorithm.HMAC256(chave);
+        this.expiration = expiration;
     }
 
-    /**
-     * Valida o token e retorna o username (subject)
-     */
-    public String getSubject(String token) {
+    /** Gera um token JWT para o usuário autenticado */
+    public String gerarToken(Usuario usuario) {
+        Instant agora = Instant.now();
+        return JWT.create()
+                .withIssuer(EMISSOR)
+                .withSubject(usuario.getUsername())
+                .withIssuedAt(agora)
+                .withExpiresAt(agora.plus(expiration))
+                .sign(algoritmo);
+    }
+
+    /** Valida o token e retorna o username (subject). Vazio se o token for inválido ou estiver vencido. */
+    public Optional<String> getSubject(String token) {
         try {
-            return JWT.require(Algorithm.HMAC256(secret))
-                    .withIssuer("API-ForumHub")
-                    .build()
-                    .verify(token)
-                    .getSubject();
+            return Optional.of(JWT.require(algoritmo).withIssuer(EMISSOR).build().verify(token).getSubject());
         } catch (JWTVerificationException e) {
-            throw new RuntimeException("Token inválido ou expirado", e);
+            return Optional.empty();
         }
     }
 }
